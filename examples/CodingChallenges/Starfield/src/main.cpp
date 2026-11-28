@@ -1,14 +1,18 @@
 #include "raylib.h"
 
+#include "star.h"
+
+Star stars[1000];
+
 RenderTexture2D canvas;
 
-int offset = 0;
+Camera2D camera = { 0 };
 
 void setup()
 {
     // Specify the screen width and height
-    const int screen_width = 600;
-    const int screen_height = 400;
+    const int screen_width = 800;
+    const int screen_height = 800;
 
     // Initialise the window
     InitWindow(screen_width, screen_height, "Raylib Starter Project");
@@ -16,6 +20,16 @@ void setup()
 
     // Create a texture to draw to
     canvas = LoadRenderTexture(screen_width, screen_height);
+
+    for(int i = 0; i < sizeof(stars) / sizeof(stars[0]); i++)
+    {
+        stars[i] = Star();    
+    }
+
+    camera.offset = (Vector2) { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
+    camera.target = (Vector2) { 0.0f, 0.0f };
+    camera.rotation = 0.0f;
+    camera.zoom = 1.0f;
 }
 
 void draw()
@@ -23,12 +37,13 @@ void draw()
     // This is drawn every frame - put drawing calls here
     ClearBackground(BLACK);
 
-    for(int x = 0; x <= GetScreenWidth(); x += 50)
-    {
-        DrawEllipse(x + offset, 200, 12, 12, {(unsigned char)GetRandomValue(0, 255), 0, (unsigned char)GetRandomValue(0, 255), 255});
-    }
-
-    offset = offset + 1;
+    BeginMode2D(camera);
+        for(int i = 0; i < sizeof(stars) / sizeof(stars[0]); i++)
+        {
+            stars[i].update();
+            stars[i].show();
+        }
+    EndMode2D();
 }
 
 int main()
